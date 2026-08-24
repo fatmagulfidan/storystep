@@ -8,21 +8,21 @@ const STUDENT_NAV = [
   { to: '/app/progress', label: 'İlerlemem' },
 ];
 
-const GROWNUP_NAV = [
-  { to: '/teacher', label: 'Sınıflarım', end: true },
-];
+const GROWNUP_NAV = [{ to: '/teacher', label: 'Sınıflarım', end: true }];
 
 export default function Layout({ children }) {
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const links = user?.role === 'student' ? STUDENT_NAV : GROWNUP_NAV;
+  const home = user ? (user.role === 'student' ? '/app' : '/teacher') : '/';
 
   return (
     <div className="app">
       <header className="topbar">
         <div className="wrap">
-          <Link className="logo" to={user ? (user.role === 'student' ? '/app' : '/teacher') : '/'}>
-            Story<span>Step</span>
+          <Link className="logo" to={home}>
+            <span className="mark" aria-hidden="true">📖</span>
+            <span>Story<em>Step</em></span>
           </Link>
 
           {user && (
@@ -35,10 +35,12 @@ export default function Layout({ children }) {
             </nav>
           )}
 
-          <div className="row">
+          <div className="row" style={{ gap: '.55rem' }}>
             {user?.role === 'student' && profile && (
-              <span className="badge grey" title="Üst üste okuduğun gün">
-                🔥 {profile.streak_days} · ⭐ {profile.xp}
+              <span className="streak" title="Üst üste okuduğun gün ve topladığın puan">
+                <span>🔥 {profile.streak_days}</span>
+                <span className="sep">·</span>
+                <span>⭐ {profile.xp}</span>
               </span>
             )}
             {user ? (

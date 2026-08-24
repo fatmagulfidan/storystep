@@ -18,8 +18,15 @@ export default function StudentDetail() {
 
   return (
     <div className="stack">
-      <h1>{summary.student.display_name}</h1>
-      <p className="small muted">@{summary.student.username}</p>
+      <div className="who">
+        <span className="avatar" style={{ width: 48, height: 48, fontSize: '1.2rem' }} aria-hidden="true">
+          {summary.student.display_name.slice(0, 1).toLocaleUpperCase('tr')}
+        </span>
+        <div>
+          <h1 style={{ margin: 0 }}>{summary.student.display_name}</h1>
+          <p className="small muted" style={{ margin: 0 }}>@{summary.student.username}</p>
+        </div>
+      </div>
       <ProgressPanel summary={summary} />
     </div>
   );

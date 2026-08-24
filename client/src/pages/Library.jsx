@@ -34,30 +34,33 @@ export default function Library() {
 
   return (
     <div className="stack">
-      <h1>Kütüphane</h1>
+      <div className="section-head">
+        <h1>Kütüphane</h1>
+        {texts && <span className="muted small">{texts.length} metin</span>}
+      </div>
 
-      <div className="card row">
+      <div className="card row" style={{ gap: '.6rem' }}>
         <select value={filters.level} onChange={set('level')} aria-label="Seviye">
-          <option value="">Seviye: benim bandım</option>
+          <option value="">📊 Seviye: benim bandım</option>
           {LEVELS.map((l) => (
             <option key={l} value={l}>{levelName(l)}</option>
           ))}
         </select>
 
         <select value={filters.theme} onChange={set('theme')} aria-label="Konu">
-          <option value="">Bütün konular</option>
+          <option value="">🏷️ Bütün konular</option>
           {themes.map((t) => (
             <option key={t} value={t}>{t}</option>
           ))}
         </select>
 
         <select value={filters.kind} onChange={set('kind')} aria-label="Tür">
-          <option value="">Hikâye + bilgi</option>
+          <option value="">📖 Hikâye + bilgi</option>
           <option value="story">Sadece hikâye</option>
           <option value="nonfiction">Sadece bilgi metni</option>
         </select>
 
-        <label className="row small" style={{ gap: '.35rem' }}>
+        <label className="check">
           <input type="checkbox" checked={filters.all} onChange={set('all')} />
           Bütün seviyeleri göster
         </label>
@@ -65,9 +68,12 @@ export default function Library() {
 
       {error && <p className="error">{error}</p>}
       {!texts ? (
-        <Loading />
+        <Loading label="Raflar hazırlanıyor…" />
       ) : texts.length === 0 ? (
-        <p className="muted">Bu filtrelerle metin yok. Filtreleri değiştir.</p>
+        <p className="empty">
+          <span className="face">🔍</span>
+          Bu filtrelerle metin yok. Filtreleri değiştirmeyi dene.
+        </p>
       ) : (
         <div className="grid">
           {texts.map((t) => (

@@ -5,6 +5,13 @@ import { useAuth } from '../lib/auth.jsx';
 import BookCard from '../components/BookCard.jsx';
 import Loading from '../components/Loading.jsx';
 
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 11) return 'Günaydın';
+  if (hour < 18) return 'Merhaba';
+  return 'İyi akşamlar';
+}
+
 export default function StudentHome() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
@@ -12,11 +19,7 @@ export default function StudentHome() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    Promise.all([
-      api('/assignments/mine'),
-      api('/library'),
-      api('/wordbank/review'),
-    ])
+    Promise.all([api('/assignments/mine'), api('/library'), api('/wordbank/review')])
       .then(([assignments, library, review]) =>
         setState({
           assignments: assignments.assignments,
@@ -34,18 +37,16 @@ export default function StudentHome() {
   const todo = state.assignments.filter((a) => !a.finished);
 
   return (
-    <div className="stack">
+    <div className="stack" style={{ gap: '1.6rem' }}>
       <div className="spread">
-        <h1>Merhaba {user.displayName}! 👋</h1>
-        {profile && (
-          <span className="badge grey">
-            🔥 {profile.streak_days} günlük seri · ⭐ {profile.xp} puan
-          </span>
+        <h1 style={{ margin: 0 }}>{greeting()} {user.displayName}! 👋</h1>
+        {profile && profile.streak_days > 0 && (
+          <span className="badge grey">🔥 {profile.streak_days} gündür üst üste okuyorsun</span>
         )}
       </div>
 
       {state.due > 0 && (
-        <div className="card row spread">
+        <div className="callout">
           <div>
             <strong>{state.due} kelimen seni bekliyor</strong>
             <p className="small muted" style={{ margin: 0 }}>Hatırlıyor musun diye bakalım.</p>
@@ -56,18 +57,20 @@ export default function StudentHome() {
 
       {todo.length > 0 && (
         <section>
-          <h2>📌 Öğretmeninden</h2>
+          <div className="section-head">
+            <h2>📌 Öğretmeninden</h2>
+            <span className="muted small">{todo.length} metin bekliyor</span>
+          </div>
           <div className="grid">
             {todo.map((a) => (
               <BookCard
                 key={a.id}
-                text={{ ...a, id: a.text_id, word_count: '', est_minutes: a.est_minutes }}
+                text={{ ...a, id: a.text_id }}
                 onOpen={open}
                 footer={
-                  <span className="small muted">
-                    {a.class_name}
-                    {a.due_at ? ` · son gün ${new Date(a.due_at).toLocaleDateString('tr-TR')}` : ''}
-                  </span>
+                  a.due_at
+                    ? `${a.class_name} · son gün ${new Date(a.due_at).toLocaleDateString('tr-TR')}`
+                    : a.class_name
                 }
               />
             ))}
@@ -76,17 +79,17 @@ export default function StudentHome() {
       )}
 
       <section>
-        <h2>📖 Senin için</h2>
+        <div className="section-head">
+          <h2>📖 Senin için</h2>
+          <button className="btn link small" onClick={() => navigate('/app/library')}>
+            Bütün kütüphane →
+          </button>
+        </div>
         <div className="grid">
           {state.suggestions.map((t) => (
             <BookCard key={t.id} text={t} onOpen={open} />
           ))}
         </div>
-        <p style={{ marginTop: '1rem' }}>
-          <button className="btn ghost" onClick={() => navigate('/app/library')}>
-            Bütün kütüphaneyi gör
-          </button>
-        </p>
       </section>
     </div>
   );

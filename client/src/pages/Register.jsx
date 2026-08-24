@@ -28,10 +28,12 @@ export default function Register() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: '26rem', margin: '2rem auto' }}>
+    <div className="card authcard">
       <h1>Hesap oluştur</h1>
-      <form onSubmit={submit}>
-        {error && <p className="error">{error}</p>}
+      <p className="sub">Bir dakika sürer. Öğrencileri sonra eklersin.</p>
+
+      <form onSubmit={submit} className="stack" style={{ gap: '.8rem' }}>
+        {error && <p className="error" style={{ margin: 0 }}>{error}</p>}
         <div className="field">
           <label htmlFor="kind">Ne için kullanacaksın?</label>
           <select id="kind" value={form.kind} onChange={set('kind')}>
@@ -58,10 +60,10 @@ export default function Register() {
             value={form.password} onChange={set('password')}
           />
         </div>
-        <button className="btn" disabled={busy}>{busy ? 'Oluşturuluyor…' : 'Hesabı oluştur'}</button>
+        <button className="btn block" disabled={busy}>{busy ? 'Oluşturuluyor…' : 'Hesabı oluştur'}</button>
       </form>
 
-      <p className="small muted" style={{ marginTop: '1rem' }}>
+      <p className="small muted center" style={{ marginTop: '1.1rem', marginBottom: 0 }}>
         Zaten hesabın var mı? <Link to="/login">Giriş yap</Link>
       </p>
     </div>

@@ -1,58 +1,66 @@
 import { Link } from 'react-router-dom';
 
+const FEATURES = [
+  {
+    icon: '📚',
+    tint: 'var(--a1-tint)',
+    title: 'Seviyeli kütüphane',
+    body: 'Pre-A1’den B1’e hikâyeler ve bilgi metinleri. Çocuk kendi seviyesinin bir altı ve bir üstünü görür — ne sıkılır ne de yılar.',
+  },
+  {
+    icon: '👆',
+    tint: 'var(--a2-tint)',
+    title: 'Dokun, anla, kaydet',
+    body: 'Bilmediği kelimeye dokunur: anlamı, Türkçesi, telaffuzu. Tek tıkla kelime defterine gider, aralıklı tekrarla geri gelir.',
+  },
+  {
+    icon: '📈',
+    tint: 'var(--preA1-tint)',
+    title: 'Ölçülebilir ilerleme',
+    body: 'Dakikada kelime, anlama testi başarısı, seri gün sayısı. Öğretmen sınıfın tamamını tek ekranda görür.',
+  },
+];
+
 export default function Landing() {
   return (
     <>
       <section className="hero">
+        <span className="float" style={{ top: '12%', left: '8%' }} aria-hidden="true">🦁</span>
+        <span className="float" style={{ top: '22%', right: '10%' }} aria-hidden="true">🚀</span>
+        <span className="float" style={{ bottom: '14%', left: '16%' }} aria-hidden="true">🐢</span>
+        <span className="float" style={{ bottom: '20%', right: '15%' }} aria-hidden="true">🪁</span>
+
         <h1>İngilizceyi okuyarak öğren</h1>
-        <p className="muted" style={{ fontSize: '1.15rem', maxWidth: '38rem', margin: '0 auto' }}>
+        <p>
           Seviyesine uygun hikâyeler, dokunduğun her kelimenin Türkçesi ve öğretmeninin
           takip edebildiği gerçek bir ilerleme.
         </p>
       </section>
 
-      <div className="choice">
-        <Link to="/kid">
-          <div className="card center">
-            <div style={{ fontSize: '3rem' }}>🎒</div>
-            <h2>Ben öğrenciyim</h2>
-            <p className="muted small">Sınıf kodun, adın ve 4 haneli şifren yeterli.</p>
-            <span className="btn">Okumaya başla</span>
-          </div>
+      <div className="doors">
+        <Link className="door" to="/kid">
+          <span className="face" aria-hidden="true">🎒</span>
+          <h2>Ben öğrenciyim</h2>
+          <p>Sınıf kodun, adın ve 4 haneli şifren yeterli.</p>
+          <span className="btn">Okumaya başla</span>
         </Link>
 
-        <Link to="/login">
-          <div className="card center">
-            <div style={{ fontSize: '3rem' }}>👩‍🏫</div>
-            <h2>Öğretmen / Veli</h2>
-            <p className="muted small">Sınıfını kur, metin ata, ilerlemeyi izle.</p>
-            <span className="btn ghost">Giriş yap</span>
-          </div>
+        <Link className="door" to="/login">
+          <span className="face" aria-hidden="true">👩‍🏫</span>
+          <h2>Öğretmen / Veli</h2>
+          <p>Sınıfını kur, metin ata, ilerlemeyi izle.</p>
+          <span className="btn ghost">Giriş yap</span>
         </Link>
       </div>
 
-      <section className="grid" style={{ marginTop: '2.5rem' }}>
-        <div className="card">
-          <h3>📚 Seviyeli kütüphane</h3>
-          <p className="small muted">
-            Pre-A1'den B1'e kadar hikâyeler ve bilgi metinleri. Çocuk sadece kendi
-            bandındaki metinleri görür.
-          </p>
-        </div>
-        <div className="card">
-          <h3>👆 Dokun, anla, kaydet</h3>
-          <p className="small muted">
-            Bilmediği kelimeye dokunur: anlamı, Türkçesi, telaffuzu. Tek tıkla kelime
-            defterine gider.
-          </p>
-        </div>
-        <div className="card">
-          <h3>📈 Ölçülebilir ilerleme</h3>
-          <p className="small muted">
-            Dakikada kelime, anlama testi başarısı, seri gün sayısı — hepsi öğretmen
-            panelinde.
-          </p>
-        </div>
+      <section className="features">
+        {FEATURES.map((f) => (
+          <article className="feature" key={f.title}>
+            <span className="icon" style={{ background: f.tint }} aria-hidden="true">{f.icon}</span>
+            <h3>{f.title}</h3>
+            <p>{f.body}</p>
+          </article>
+        ))}
       </section>
     </>
   );

@@ -24,10 +24,12 @@ export default function Login() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: '26rem', margin: '2rem auto' }}>
-      <h1>Öğretmen / veli girişi</h1>
-      <form onSubmit={submit}>
-        {error && <p className="error">{error}</p>}
+    <div className="card authcard">
+      <h1>Tekrar hoş geldin</h1>
+      <p className="sub">Öğretmen ve veli girişi.</p>
+
+      <form onSubmit={submit} className="stack" style={{ gap: '.8rem' }}>
+        {error && <p className="error" style={{ margin: 0 }}>{error}</p>}
         <div className="field">
           <label htmlFor="email">E-posta</label>
           <input
@@ -42,10 +44,10 @@ export default function Login() {
             value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
         </div>
-        <button className="btn" disabled={busy}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
+        <button className="btn block" disabled={busy}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
       </form>
 
-      <p className="small muted" style={{ marginTop: '1rem' }}>
+      <p className="small muted center" style={{ marginTop: '1.1rem', marginBottom: 0 }}>
         Hesabın yok mu? <Link to="/register">Kayıt ol</Link> · Öğrenci misin?{' '}
         <Link to="/kid">Buradan gir</Link>
       </p>

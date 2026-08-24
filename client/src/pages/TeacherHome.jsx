@@ -39,30 +39,31 @@ export default function TeacherHome() {
 
       <form className="card row" onSubmit={createClass}>
         <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Yeni sınıf adı (ör. 4-B)"
-          required
-          style={{ flex: 1, minWidth: '12rem', padding: '.65rem .8rem', border: '2px solid var(--line)', borderRadius: 12 }}
+          className="input" style={{ flex: 1, minWidth: '12rem' }}
+          value={name} onChange={(e) => setName(e.target.value)}
+          placeholder="Yeni sınıf adı (ör. 4-B)" required aria-label="Yeni sınıf adı"
         />
-        <button className="btn" disabled={busy}>Sınıf oluştur</button>
+        <button className="btn" disabled={busy}>+ Sınıf oluştur</button>
       </form>
 
       {classes?.length === 0 ? (
-        <p className="muted">
+        <p className="empty">
+          <span className="face">🏫</span>
           Henüz sınıfın yok. Bir sınıf oluştur, öğrencilerini ekle ve onlara sınıf kodunu ver.
         </p>
       ) : (
-        <div className="grid">
+        <div className="grid wide">
           {classes?.map((c) => (
             <Link key={c.id} to={`/teacher/class/${c.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-              <div className="card">
-                <h3 style={{ margin: 0 }}>{c.name}</h3>
-                <p className="small muted" style={{ margin: '.2rem 0' }}>
-                  {c.student_count} öğrenci
-                </p>
-                <span className="badge grey" style={{ letterSpacing: '.15em' }}>
-                  KOD: {c.join_code}
+              <div className="card stack" style={{ gap: '.6rem' }}>
+                <div>
+                  <h3 style={{ margin: 0 }}>{c.name}</h3>
+                  <p className="small muted" style={{ margin: 0 }}>
+                    {c.student_count} öğrenci
+                  </p>
+                </div>
+                <span className="joincode">
+                  <small>KOD</small> {c.join_code}
                 </span>
               </div>
             </Link>

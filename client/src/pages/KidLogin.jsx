@@ -28,15 +28,17 @@ export default function KidLogin() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: '24rem', margin: '2rem auto' }}>
-      <h1 className="center">Merhaba! 👋</h1>
-      <form onSubmit={submit}>
-        {error && <p className="error">{error}</p>}
+    <div className="card authcard center">
+      <div style={{ fontSize: '3rem', lineHeight: 1 }} aria-hidden="true">🎒</div>
+      <h1>Merhaba!</h1>
+      <p className="sub">Öğretmeninin verdiği kodu yaz, hemen başlayalım.</p>
+
+      <form onSubmit={submit} className="stack" style={{ gap: '.8rem', textAlign: 'left' }}>
+        {error && <p className="error" style={{ margin: 0 }}>{error}</p>}
         <div className="field">
           <label htmlFor="joinCode">Sınıf kodu</label>
           <input
-            id="joinCode" required autoCapitalize="characters"
-            style={{ textTransform: 'uppercase', letterSpacing: '.2em', fontWeight: 800 }}
+            id="joinCode" className="codeinput" required autoCapitalize="characters"
             value={form.joinCode} onChange={set('joinCode')} placeholder="ABC123"
           />
         </div>
@@ -47,17 +49,16 @@ export default function KidLogin() {
         <div className="field">
           <label htmlFor="pin">4 haneli şifren</label>
           <input
-            id="pin" required inputMode="numeric" pattern="\d{4}" maxLength={4}
-            style={{ letterSpacing: '.5em', fontWeight: 800, fontSize: '1.3rem' }}
+            id="pin" className="pinput" required inputMode="numeric" pattern="\d{4}" maxLength={4}
             value={form.pin} onChange={set('pin')} placeholder="••••"
           />
         </div>
-        <button className="btn" style={{ width: '100%' }} disabled={busy}>
-          {busy ? 'Bekle…' : 'Hadi başlayalım!'}
+        <button className="btn block" disabled={busy}>
+          {busy ? 'Bekle…' : 'Hadi başlayalım! 🚀'}
         </button>
       </form>
 
-      <p className="small muted center" style={{ marginTop: '1rem' }}>
+      <p className="small muted" style={{ marginTop: '1.1rem', marginBottom: 0 }}>
         Öğretmen misin? <Link to="/login">Buradan gir</Link>
       </p>
     </div>

@@ -1,38 +1,43 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { levelName, normalizeWord } from '../lib/format';
 import { speak, speechAvailable, stopSpeaking } from '../lib/speech';
 import Loading from '../components/Loading.jsx';
 
+// Leading punctuation, the word itself, trailing punctuation.
+const WORD_PARTS = /^([^\p{L}]*)(.*?)([^\p{L}]*)$/u;
+
+const POPOVER_WIDTH = 320;
+const POPOVER_HEIGHT = 200;
+
 function Popover({ entry, anchor, saved, onSave, onClose }) {
-  // Keep the card on screen: it opens under the word, but flips above when the
-  // word is near the bottom of the window.
-  const style = useMemo(() => {
-    if (!anchor) return {};
-    const width = Math.min(320, window.innerWidth - 32);
-    const left = Math.min(
-      Math.max(16, anchor.left + anchor.width / 2 - width / 2),
-      window.innerWidth - width - 16
-    );
-    const openUpwards = anchor.bottom + 190 > window.innerHeight;
-    return openUpwards
-      ? { left, bottom: window.innerHeight - anchor.top + 8, width }
-      : { left, top: anchor.bottom + 8, width };
+  // The card opens under the word and flips above it near the bottom of the
+  // window; the little arrow always points back at the word that was tapped.
+  const { style, side, arrow } = useMemo(() => {
+    const width = Math.min(POPOVER_WIDTH, window.innerWidth - 32);
+    const centre = anchor.left + anchor.width / 2;
+    const left = Math.min(Math.max(16, centre - width / 2), window.innerWidth - width - 16);
+    const above = anchor.bottom + POPOVER_HEIGHT > window.innerHeight;
+    return {
+      side: above ? 'above' : 'below',
+      arrow: `${Math.min(Math.max(18, centre - left), width - 18)}px`,
+      style: above
+        ? { left, bottom: window.innerHeight - anchor.top + 10, width }
+        : { left, top: anchor.bottom + 10, width },
+    };
   }, [anchor]);
 
   return (
-    <div className="popover" style={style} role="dialog">
+    <div className={`popover ${side}`} style={{ ...style, '--arrow': arrow }} role="dialog">
       <div className="head">
-        <strong style={{ fontSize: '1.2rem' }}>{entry.word}</strong>
-        <button className="btn link small" onClick={onClose} aria-label="Kapat">✕</button>
+        <span className="term">{entry.word}</span>
+        <button className="btn icon" onClick={onClose} aria-label="Kapat">✕</button>
       </div>
-      <p className="tr" style={{ margin: '.2rem 0' }}>{entry.translation_tr}</p>
-      <p className="small" style={{ margin: '.2rem 0' }}>{entry.definition_en}</p>
-      {entry.example && (
-        <p className="small muted" style={{ margin: '.2rem 0' }}><em>{entry.example}</em></p>
-      )}
-      <div className="row" style={{ marginTop: '.6rem' }}>
+      <p className="tr" style={{ margin: '0 0 .25rem' }}>{entry.translation_tr}</p>
+      <p className="def" style={{ margin: '0 0 .25rem' }}>{entry.definition_en}</p>
+      {entry.example && <p className="ex" style={{ margin: '0 0 .3rem' }}>{entry.example}</p>}
+      <div className="row" style={{ gap: '.45rem', marginTop: '.55rem' }}>
         {speechAvailable && (
           <button className="btn ghost small" onClick={() => speak(entry.word, { rate: 0.8 })}>
             🔊 Dinle
@@ -55,6 +60,7 @@ export default function Reader() {
   const [savedWords, setSavedWords] = useState(new Set());
   const [seconds, setSeconds] = useState(0);
   const [reading, setReading] = useState(false);
+  const [scrolled, setScrolled] = useState(0);
   const [error, setError] = useState('');
   const startedAt = useRef(Date.now());
 
@@ -86,6 +92,27 @@ export default function Reader() {
     return () => clearInterval(id);
   }, []);
 
+  // How far down the page they are, shown as a bar under the title.
+  useEffect(() => {
+    function onScroll() {
+      const max = document.body.scrollHeight - window.innerHeight;
+      setScrolled(max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 100);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [data]);
+
+  // Closing on any outside click keeps one card open at a time.
+  useEffect(() => {
+    if (!selected) return undefined;
+    function onDown(e) {
+      if (!e.target.closest('.popover') && !e.target.closest('.word')) setSelected(null);
+    }
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [selected]);
+
   const glossary = useMemo(() => {
     const map = new Map();
     (data?.glossary || []).forEach((g) => map.set(normalizeWord(g.word), g));
@@ -102,7 +129,7 @@ export default function Reader() {
       const key = normalizeWord(raw);
       const entry = glossary.get(key);
       if (entry) {
-        setSelected({ entry, anchor: event.currentTarget.getBoundingClientRect() });
+        setSelected({ entry, key, anchor: event.currentTarget.getBoundingClientRect() });
       } else if (speechAvailable) {
         // No glossary entry: at least let the child hear the word.
         speak(raw.replace(/[^A-Za-z' ]/g, ''), { rate: 0.8 });
@@ -164,11 +191,13 @@ export default function Reader() {
 
   return (
     <div className="reader">
-      <div className="spread" style={{ marginBottom: '1rem' }}>
+      <div className="reader-head spread">
         <div>
-          <h1 style={{ marginBottom: '.2rem' }}>{text.cover_emoji} {text.title}</h1>
-          <span className={`badge ${text.cefr_level}`}>{levelName(text.cefr_level)}</span>{' '}
-          <span className="small muted">{text.word_count} kelime · ~{text.est_minutes} dk</span>
+          <h1>{text.cover_emoji} {text.title}</h1>
+          <div className="row" style={{ gap: '.5rem' }}>
+            <span className={`badge ${text.cefr_level}`}>{levelName(text.cefr_level)}</span>
+            <span className="small muted">{text.word_count} kelime · ~{text.est_minutes} dk</span>
+          </div>
         </div>
         {speechAvailable && (
           <button className="btn ghost" onClick={readAloud}>
@@ -177,8 +206,12 @@ export default function Reader() {
         )}
       </div>
 
-      <p className="small muted">
-        👆 Bilmediğin kelimeye dokun — altı çizili kelimelerin anlamı ve Türkçesi var.
+      <div className="readprogress" aria-hidden="true">
+        <i style={{ width: `${scrolled}%` }} />
+      </div>
+
+      <p className="hint">
+        👆 Bilmediğin kelimeye dokun — <strong>altı çizili</strong> kelimelerin anlamı ve Türkçesi var.
       </p>
 
       <article className="reader-body">
@@ -186,21 +219,31 @@ export default function Reader() {
           <p key={pi}>
             {paragraph.split(/(\s+)/).map((token, ti) => {
               if (!token.trim()) return token;
-              const key = normalizeWord(token);
+
+              // Quotes and full stops stay outside the tappable span, so a
+              // highlighted word never drags its punctuation along with it.
+              const [, before, word, after] = token.match(WORD_PARTS);
+              if (!word) return token;
+
+              const key = normalizeWord(word);
               const classes = ['word'];
               if (glossary.has(key)) classes.push('glossed');
               if (savedWords.has(key)) classes.push('saved');
+              if (selected?.key === key) classes.push('active');
               return (
-                <span
-                  key={ti}
-                  className={classes.join(' ')}
-                  onClick={(e) => onWordClick(e, token)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && onWordClick(e, token)}
-                >
-                  {token}
-                </span>
+                <Fragment key={ti}>
+                  {before}
+                  <span
+                    className={classes.join(' ')}
+                    onClick={(e) => onWordClick(e, word)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => e.key === 'Enter' && onWordClick(e, word)}
+                  >
+                    {word}
+                  </span>
+                  {after}
+                </Fragment>
               );
             })}
           </p>
@@ -218,14 +261,19 @@ export default function Reader() {
       )}
 
       <div className="readbar spread">
-        <span className="muted small">
-          ⏱ {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')} okuyorsun
+        <span className="timer">
+          ⏱ {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+          {savedWords.size > 0 && (
+            <span className="muted small" style={{ marginLeft: '.7rem' }}>
+              · {savedWords.size} kelime kaydettin
+            </span>
+          )}
         </span>
         <button className="btn" onClick={finish}>Bitirdim, soruları göster →</button>
       </div>
 
       {text.source !== 'original' && (
-        <p className="small muted center" style={{ marginTop: '1rem' }}>Kaynak: {text.source}</p>
+        <p className="small muted center" style={{ marginTop: '1.2rem' }}>Kaynak: {text.source}</p>
       )}
     </div>
   );

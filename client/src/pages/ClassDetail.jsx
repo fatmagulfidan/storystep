@@ -6,6 +6,21 @@ import Loading from '../components/Loading.jsx';
 
 const EMPTY_STUDENT = { displayName: '', username: '', pin: '', cefrLevel: 'preA1' };
 
+// A one-glance read on how a child is doing: green is fine, amber is watch,
+// red needs help.
+function Accuracy({ value }) {
+  if (value === null || value === undefined) return <span className="muted">—</span>;
+  const tone = value >= 70 ? '' : value >= 50 ? 'low' : 'bad';
+  return (
+    <span className="meter">
+      <span className="track">
+        <span className={`fill ${tone}`} style={{ width: `${value}%` }} />
+      </span>
+      <span className="small" style={{ fontWeight: 800 }}>%{value}</span>
+    </span>
+  );
+}
+
 export default function ClassDetail() {
   const { id } = useParams();
   const [data, setData] = useState(null);
@@ -86,26 +101,32 @@ export default function ClassDetail() {
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
   return (
-    <div className="stack">
-      <div className="spread">
-        <h1>{data.class.name}</h1>
-        <span className="badge grey" style={{ fontSize: '1rem', letterSpacing: '.2em' }}>
-          SINIF KODU: {data.class.join_code}
-        </span>
+    <div className="stack" style={{ gap: '1.5rem' }}>
+      <div>
+        <div className="spread">
+          <h1 style={{ margin: 0 }}>{data.class.name}</h1>
+          <span className="joincode">
+            <small>SINIF KODU</small> {data.class.join_code}
+          </span>
+        </div>
+        <p className="small muted" style={{ margin: '.5rem 0 0' }}>
+          Öğrencilerin bu kod, kendi kullanıcı adları ve 4 haneli şifreleriyle giriş yapar.
+        </p>
       </div>
-      <p className="small muted">
-        Öğrencilerin bu kod, kendi kullanıcı adları ve 4 haneli şifreleriyle giriş yapar.
-      </p>
 
       {error && <p className="error">{error}</p>}
       {notice && <p className="notice">{notice}</p>}
 
       <section className="card">
-        <h2>Öğrenciler</h2>
+        <div className="section-head">
+          <h2>Öğrenciler</h2>
+          <span className="muted small">{data.students.length} kişi</span>
+        </div>
+
         {data.students.length === 0 ? (
-          <p className="muted small">Bu sınıfta henüz öğrenci yok.</p>
+          <p className="muted small" style={{ margin: 0 }}>Bu sınıfta henüz öğrenci yok.</p>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
+          <div className="tablewrap">
             <table>
               <thead>
                 <tr>
@@ -113,7 +134,7 @@ export default function ClassDetail() {
                   <th>Seviye</th>
                   <th>Metin</th>
                   <th>Süre</th>
-                  <th>Test</th>
+                  <th>Anlama</th>
                   <th>Seri</th>
                   <th>Son okuma</th>
                 </tr>
@@ -122,23 +143,32 @@ export default function ClassDetail() {
                 {data.students.map((s) => (
                   <tr key={s.id}>
                     <td>
-                      <Link to={`/teacher/student/${s.id}`}>{s.display_name}</Link>
-                      <div className="small muted">@{s.username}</div>
+                      <span className="who">
+                        <span className="avatar" aria-hidden="true">
+                          {s.display_name.slice(0, 1).toLocaleUpperCase('tr')}
+                        </span>
+                        <span>
+                          <Link to={`/teacher/student/${s.id}`}>{s.display_name}</Link>
+                          <span className="small muted" style={{ display: 'block' }}>@{s.username}</span>
+                        </span>
+                      </span>
                     </td>
                     <td>
                       <select
+                        className="compact"
                         value={s.cefr_level || 'preA1'}
                         onChange={(e) => changeLevel(s.id, e.target.value)}
+                        aria-label={`${s.display_name} seviyesi`}
                       >
                         {LEVELS.map((l) => (
                           <option key={l} value={l}>{levelName(l)}</option>
                         ))}
                       </select>
                     </td>
-                    <td>{s.texts_finished}</td>
-                    <td>{s.minutes} dk</td>
-                    <td>{s.quiz_accuracy === null ? '—' : `%${s.quiz_accuracy}`}</td>
-                    <td>🔥 {s.streak_days || 0}</td>
+                    <td className="num">{s.texts_finished}</td>
+                    <td className="num">{s.minutes} dk</td>
+                    <td><Accuracy value={s.quiz_accuracy} /></td>
+                    <td className="num">{s.streak_days > 0 ? `🔥 ${s.streak_days}` : '—'}</td>
                     <td className="small muted">
                       {s.last_finished_at
                         ? new Date(s.last_finished_at).toLocaleDateString('tr-TR')
@@ -154,20 +184,20 @@ export default function ClassDetail() {
 
       <section className="card">
         <h2>Öğrenci ekle</h2>
-        <form className="row" onSubmit={addStudent} style={{ alignItems: 'flex-end' }}>
-          <div className="field" style={{ marginBottom: 0 }}>
+        <form className="form-grid" onSubmit={addStudent}>
+          <div className="field">
             <label htmlFor="displayName">Adı</label>
             <input id="displayName" required value={form.displayName} onChange={set('displayName')} />
           </div>
-          <div className="field" style={{ marginBottom: 0 }}>
+          <div className="field">
             <label htmlFor="username">Kullanıcı adı</label>
             <input id="username" required value={form.username} onChange={set('username')} />
           </div>
-          <div className="field" style={{ marginBottom: 0 }}>
+          <div className="field">
             <label htmlFor="pin">4 haneli şifre</label>
             <input id="pin" required pattern="\d{4}" maxLength={4} value={form.pin} onChange={set('pin')} />
           </div>
-          <div className="field" style={{ marginBottom: 0 }}>
+          <div className="field">
             <label htmlFor="cefrLevel">Başlangıç seviyesi</label>
             <select id="cefrLevel" value={form.cefrLevel} onChange={set('cefrLevel')}>
               {LEVELS.map((l) => (
@@ -175,14 +205,14 @@ export default function ClassDetail() {
               ))}
             </select>
           </div>
-          <button className="btn">Ekle</button>
+          <button className="btn">+ Ekle</button>
         </form>
       </section>
 
       <section className="card">
         <h2>Ödevler</h2>
-        <form className="row" onSubmit={assign} style={{ alignItems: 'flex-end' }}>
-          <div className="field" style={{ marginBottom: 0, minWidth: '16rem' }}>
+        <form className="form-grid" onSubmit={assign}>
+          <div className="field" style={{ gridColumn: 'span 2', minWidth: '14rem' }}>
             <label htmlFor="text">Metin</label>
             <select id="text" value={assignId} onChange={(e) => setAssignId(e.target.value)}>
               {library.map((t) => (
@@ -192,7 +222,7 @@ export default function ClassDetail() {
               ))}
             </select>
           </div>
-          <div className="field" style={{ marginBottom: 0 }}>
+          <div className="field">
             <label htmlFor="due">Son gün (isteğe bağlı)</label>
             <input id="due" type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
           </div>
@@ -200,7 +230,7 @@ export default function ClassDetail() {
         </form>
 
         {assignments.length > 0 && (
-          <div style={{ overflowX: 'auto', marginTop: '1rem' }}>
+          <div className="tablewrap" style={{ marginTop: '1.1rem' }}>
             <table>
               <thead>
                 <tr>
@@ -216,12 +246,14 @@ export default function ClassDetail() {
                   <tr key={a.id}>
                     <td>{a.cover_emoji} {a.title}</td>
                     <td><span className={`badge ${a.cefr_level}`}>{a.cefr_level}</span></td>
-                    <td>{a.finished_count} / {data.students.length}</td>
+                    <td className="num">{a.finished_count} / {data.students.length}</td>
                     <td className="small muted">
                       {a.due_at ? new Date(a.due_at).toLocaleDateString('tr-TR') : '—'}
                     </td>
                     <td>
-                      <button className="btn link small" onClick={() => unassign(a.id)}>Kaldır</button>
+                      <button className="btn icon" onClick={() => unassign(a.id)} aria-label="Ödevi kaldır">
+                        🗑
+                      </button>
                     </td>
                   </tr>
                 ))}

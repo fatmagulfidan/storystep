@@ -59,14 +59,15 @@ export default function Words() {
     const card = cards[index];
     return (
       <div className="reader stack">
-        <p className="muted small center">{index + 1} / {cards.length}</p>
+        <p className="cardcount center" style={{ margin: 0 }}>
+          {index + 1} / {cards.length}
+        </p>
+
         <div className="flashcard" onClick={() => setRevealed(true)}>
           <span className="term">{card.word}</span>
           {revealed ? (
             <>
-              <span className="tr" style={{ fontSize: '1.3rem', fontWeight: 800 }}>
-                {card.translation_tr}
-              </span>
+              <span className="tr">{card.translation_tr}</span>
               <span className="small muted">{card.definition_en}</span>
             </>
           ) : (
@@ -95,12 +96,12 @@ export default function Words() {
 
   return (
     <div className="stack">
-      <div className="spread">
+      <div className="section-head">
         <h1>Kelime defterim</h1>
         <span className="badge grey">{words.length} kelime</span>
       </div>
 
-      <div className="card spread">
+      <div className={cards.length > 0 ? 'callout' : 'card spread'}>
         <div>
           <strong>{cards.length > 0 ? `${cards.length} kelime tekrar zamanı` : 'Şimdilik tekrar yok'}</strong>
           <p className="small muted" style={{ margin: 0 }}>
@@ -122,42 +123,48 @@ export default function Words() {
       </div>
 
       {words.length === 0 ? (
-        <p className="muted">
+        <p className="empty">
+          <span className="face">📓</span>
           Henüz kelime yok. Bir hikâye okurken bilmediğin kelimeye dokun ve “Deftere ekle” de.
         </p>
       ) : (
-        <div className="card" style={{ overflowX: 'auto' }}>
-          <table>
-            <thead>
-              <tr>
-                <th>Kelime</th>
-                <th>Türkçe</th>
-                <th>Anlamı</th>
-                <th>Nereden</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {words.map((w) => (
-                <tr key={w.id}>
-                  <td>
-                    <strong>{w.word}</strong>{' '}
-                    {speechAvailable && (
-                      <button className="btn link small" onClick={() => speak(w.word, { rate: 0.8 })}>
-                        🔊
-                      </button>
-                    )}
-                  </td>
-                  <td className="tr">{w.translation_tr}</td>
-                  <td className="small muted">{w.definition_en}</td>
-                  <td className="small muted">{w.text_title || '—'}</td>
-                  <td>
-                    <button className="btn link small" onClick={() => remove(w.id)}>Sil</button>
-                  </td>
+        <div className="card">
+          <div className="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kelime</th>
+                  <th>Türkçe</th>
+                  <th>Anlamı</th>
+                  <th>Nereden</th>
+                  <th />
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {words.map((w) => (
+                  <tr key={w.id}>
+                    <td>
+                      <strong>{w.word}</strong>{' '}
+                      {speechAvailable && (
+                        <button
+                          className="btn icon" aria-label={`${w.word} nasıl okunur`}
+                          onClick={() => speak(w.word, { rate: 0.8 })}
+                        >
+                          🔊
+                        </button>
+                      )}
+                    </td>
+                    <td style={{ color: 'var(--mint-dark)', fontWeight: 800 }}>{w.translation_tr}</td>
+                    <td className="small muted">{w.definition_en}</td>
+                    <td className="small muted">{w.text_title || '—'}</td>
+                    <td>
+                      <button className="btn icon" onClick={() => remove(w.id)} aria-label="Sil">🗑</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

@@ -5,6 +5,27 @@ import { levelName } from '../lib/format';
 import { useAuth } from '../lib/auth.jsx';
 import Loading from '../components/Loading.jsx';
 
+const KEYS = ['A', 'B', 'C', 'D', 'E'];
+
+function ScoreRing({ score, total }) {
+  const radius = 38;
+  const circumference = 2 * Math.PI * radius;
+  const ratio = total ? score / total : 0;
+  return (
+    <div className="ring">
+      <svg width="88" height="88" aria-hidden="true">
+        <circle className="track" cx="44" cy="44" r={radius} fill="none" strokeWidth="9" />
+        <circle
+          className="fill" cx="44" cy="44" r={radius} fill="none" strokeWidth="9"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - ratio)}
+        />
+      </svg>
+      <span className="label">{score}/{total}</span>
+    </div>
+  );
+}
+
 export default function Quiz() {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -46,29 +67,40 @@ export default function Quiz() {
   if (error && !data) return <p className="error">{error}</p>;
   if (!data) return <Loading />;
 
-  const complete = answers.every((a) => a !== null);
+  const answered = answers.filter((a) => a !== null).length;
+  const complete = answered === answers.length;
+  const perfect = result && result.attempt.score === result.attempt.total;
 
   return (
     <div className="reader stack">
-      <h1>{data.text.cover_emoji} {data.text.title}</h1>
-      {!result && <p className="muted">Hikâyeyi anladın mı? Bakalım.</p>}
+      <div>
+        <h1 style={{ marginBottom: '.2rem' }}>{data.text.cover_emoji} {data.text.title}</h1>
+        {!result && (
+          <p className="muted small" style={{ margin: 0 }}>
+            Hikâyeyi anladın mı? {answered}/{answers.length} soru cevaplandı.
+          </p>
+        )}
+      </div>
 
       {result && (
-        <div className={result.attempt.score === result.attempt.total ? 'notice' : 'card'}>
-          <h2 style={{ margin: 0 }}>
-            {result.attempt.score} / {result.attempt.total} doğru
-          </h2>
-          <p className="small" style={{ margin: '.3rem 0 0' }}>
-            {result.attempt.score === result.attempt.total
-              ? 'Hepsi doğru! Harikasın. 🎉'
-              : 'Yanlışlarına bak, cevabı hikâyede bulabilirsin.'}
-          </p>
-          {result.promoted && (
-            <p className="small" style={{ margin: '.5rem 0 0' }}>
-              🎓 Yeni seviyen: <strong>{levelName(result.profile.cefr_level)}</strong> — kütüphanende
-              yeni metinler açıldı.
+        <div className={`scorecard ${perfect ? 'perfect' : ''}`}>
+          <ScoreRing score={result.attempt.score} total={result.attempt.total} />
+          <div style={{ flex: 1, minWidth: '12rem' }}>
+            <h2 style={{ margin: 0 }}>
+              {perfect ? 'Hepsi doğru! 🎉' : `${result.attempt.score} doğru cevap`}
+            </h2>
+            <p className="small muted" style={{ margin: '.2rem 0 0' }}>
+              {perfect
+                ? 'Harikasın — bu metni tam anlamışsın.'
+                : 'Aşağıda yeşil olanlar doğru cevaplar. Yanlışlarını hikâyede bulabilirsin.'}
             </p>
-          )}
+            {result.promoted && (
+              <p className="small" style={{ margin: '.5rem 0 0', fontWeight: 800 }}>
+                🎓 Yeni seviyen: <strong>{levelName(result.profile.cefr_level)}</strong> — kütüphanende
+                yeni metinler açıldı.
+              </p>
+            )}
+          </div>
         </div>
       )}
 
@@ -98,7 +130,8 @@ export default function Quiz() {
                     setAnswers(next);
                   }}
                 >
-                  {option}
+                  <span className="key">{KEYS[oi]}</span>
+                  <span>{option}</span>
                 </button>
               );
             })}
@@ -113,8 +146,8 @@ export default function Quiz() {
           <Link className="btn ghost" to="/app/words">Kelimelerime bak</Link>
         </div>
       ) : (
-        <button className="btn" onClick={submit} disabled={!complete || busy}>
-          {busy ? 'Kontrol ediliyor…' : complete ? 'Cevaplarımı gönder' : 'Bütün soruları cevapla'}
+        <button className="btn block" onClick={submit} disabled={!complete || busy}>
+          {busy ? 'Kontrol ediliyor…' : complete ? 'Cevaplarımı gönder' : `${answers.length - answered} soru kaldı`}
         </button>
       )}
     </div>
