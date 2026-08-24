@@ -1,0 +1,17 @@
+{
+  "name": "storystep",
+  "version": "0.1.0",
+  "private": true,
+  "description": "StoryStep - leveled English reading for school-age EFL learners",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "migrate": "npm --prefix server run migrate",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test",
+    "lint": "npm --prefix server run lint"
+  }
+}

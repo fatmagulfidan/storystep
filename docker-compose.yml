@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: storystep
+    ports: ['5432:5432']
+    volumes: ['pgdata:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/storystep
+      JWT_SECRET: local-compose-secret
+      NODE_ENV: production
+      PORT: 3000
+    ports: ['3000:3000']
+    command: sh -c "node server/src/db/migrate.js && node server/src/db/seed.js && node server/src/index.js"
+
+volumes:
+  pgdata:
