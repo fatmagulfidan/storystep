@@ -119,15 +119,35 @@ migrate edilir ve demo verisiyle doldurulur.
 
 ### Elle
 
+Gerekenler: Node.js 20+ ve çalışan bir PostgreSQL 14+.
+
 ```bash
 cp .env.example .env          # DATABASE_URL'i kendi veritabanına göre düzenle
 npm run install:all
-npm run migrate
-npm run seed
+npm run migrate               # tabloları oluşturur
+npm run seed                  # 13 metni ve demo okulu yükler
 
-npm run dev                   # API  → http://localhost:3000
-npm run dev:client            # arayüz → http://localhost:5173 (API'ye proxy'ler)
+npm run dev                   # 1. terminal: API   → http://localhost:3000
+npm run dev:client            # 2. terminal: arayüz → http://localhost:5173
 ```
+
+Geliştirme sırasında tarayıcıda **http://localhost:5173** açılır; Vite, `/api`
+isteklerini 3000'deki API'ye yönlendirir.
+
+Tek servis olarak (üretimdeki gibi) çalıştırmak için önce arayüzü derle:
+
+```bash
+npm run build                 # client/dist üretir
+npm start                     # her şey http://localhost:3000 üzerinde
+```
+
+### Veritabanı ve SSL
+
+`DATABASE_SSL` varsayılan olarak kapalıdır. Yerel veya Docker'daki PostgreSQL
+TLS konuşmaz, açık bırakılırsa `The server does not support SSL connections`
+hatası alırsın. Render, Neon, Supabase gibi barındırılan bir veritabanına
+bağlanırken `DATABASE_SSL=true` yap (ya da bağlantı adresinde `sslmode=require`
+bulunsun — o da otomatik algılanır).
 
 ### Demo hesapları
 
@@ -173,14 +193,50 @@ Bütün uçlar `/api` altındadır ve `/health` dışında `Authorization: Beare
 
 ## Testler
 
+### Otomatik
+
 ```bash
-npm test        # 25 test: kimlik doğrulama, roller, kütüphane, okuma, test, kelime defteri, ilerleme
+createdb storystep_test   # bir kez, test veritabanı
+npm test                  # 25 test
 npm run lint
 ```
 
 Testler gerçek bir PostgreSQL veritabanına karşı çalışır (`TEST_DATABASE_URL`);
 her koşuda şema kurulur ve kütüphane yeniden yüklenir. CI (`.github/workflows/ci.yml`)
 bir postgres servisi ayağa kaldırır, lint + test çalıştırır ve arayüzü derler.
+
+### Elle deneme listesi
+
+Demo verisiyle uygulamayı baştan sona görmek için:
+
+**Çocuk tarafı** — `/kid` adresinden sınıf kodu `DEMO24`, kullanıcı adı `kerem`,
+şifre `1234`:
+
+1. Kütüphane yalnızca çocuğun bandını gösteriyor mu? (Kerem A1 → Pre-A1, A1 ve
+   A2 görünür, B1 görünmez. "Bütün seviyeleri göster"i işaretleyince hepsi gelir.)
+2. Bir hikâye aç, **altı çizili** bir kelimeye dokun: Türkçesi, anlamı, örnek
+   cümlesi ve 🔊 düğmesi çıkıyor mu?
+3. "Deftere ekle" de — kelime yeşile dönüyor mu?
+4. Altı çizili **olmayan** bir kelimeye dokun: sözlükte yok, sadece sesli okunur.
+5. "Bitirdim" → soruları cevapla → gönder. Skor halkası, doğru/yanlış renkleri.
+6. Kelimelerim → "Tekrara başla": kart çevirme, "Biliyordum" / "Hatırlamadım".
+7. İlerlemem: bitirilen metin, dakikada kelime ve haftalık grafik doldu mu?
+
+**Öğretmen tarafı** — `/login` adresinden `teacher@storystep.demo` /
+`storystep123`:
+
+8. Sınıf 4B'yi aç: Kerem'in az önceki okuması tabloda göründü mü?
+9. Bir metni ödev olarak ata; sonra çocuk hesabına dönünce "Öğretmeninden"
+   bölümünde çıkıyor mu?
+10. Bir öğrencinin seviyesini değiştir; o çocuğun kütüphanesi buna göre değişiyor mu?
+
+**Sınırların çalıştığını görmek için** (asıl ilginç kısım):
+
+11. Çocuk hesabıyla giriş yapmışken tarayıcıya `/teacher` yaz — kendi ekranına
+    geri atılır.
+12. Bir metnin soru sayfasında sayfa kaynağına bak: `correct_index` hiçbir yerde
+    geçmez, cevaplar sunucuda değerlendirilir.
+13. Yanlış sınıf koduyla giriş dene — "Yanlış sınıf kodu, ad veya şifre".
 
 ---
 
